@@ -198,6 +198,16 @@ describe('Negotiator', () => {
       expect(negotiator.mediaTypes()).toEqual(['application/json', 'text/html'])
     })
 
+    it('should match parameters with empty values', () => {
+      const negotiator = new Negotiator(createRequest({ accept: 'text/plain;format' }))
+      expect(negotiator.mediaTypes(['text/plain;format'])).toEqual(['text/plain;format'])
+    })
+
+    it('should not match parameters with different values', () => {
+      const negotiator = new Negotiator(createRequest({ accept: 'text/plain;format=flowed' }))
+      expect(negotiator.mediaTypes(['text/plain;format=fixed'])).toEqual([])
+    })
+
     it('should filter by provided media types', () => {
       const negotiator = new Negotiator(createRequest({ accept: 'text/html, application/json' }))
       expect(negotiator.mediaTypes(['application/json'])).toEqual(['application/json'])

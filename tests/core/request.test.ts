@@ -782,6 +782,19 @@ describe('Request properties', () => {
 
     await fetch('/page/page-1').expect(200, 'Path to page: /page/page-1')
   })
+  it('req.stale is the opposite of req.fresh', async () => {
+    const etag = '"123"'
+    const { fetch } = InitAppAndTest((req, res) => {
+      res.setHeader('ETag', etag)
+      res.end(`fresh: ${req.fresh}, stale: ${req.stale}`)
+    })
+
+    await fetch('/', { headers: { 'If-None-Match': etag, 'Cache-Control': 'max-age=3600' } }).expect(
+      200,
+      'fresh: true, stale: false'
+    )
+    await fetch('/').expect(200, 'fresh: false, stale: true')
+  })
   it('req.fresh and req.stale get set', async () => {
     const etag = '123'
     const { fetch } = InitAppAndTest(
