@@ -340,6 +340,15 @@ describe('Response extensions', () => {
 
       await makeFetch(app)('/').expect('Content-Disposition', 'attachment; filename="file.ico"').expect(200)
     })
+    it('should send the file contents without a callback', async () => {
+      const app = runServer((req, res) => {
+        download(req, res)(path.join(__dirname, '../fixtures', 'test.txt'), 'test.txt')
+      })
+
+      await makeFetch(app)('/')
+        .expect('Content-Disposition', 'attachment; filename="test.txt"')
+        .expect(200, 'I am a text file.')
+    })
   })
   describe('res.cookie(name, value, options)', () => {
     it('serializes the cookie and puts it in a Set-Cookie header', async () => {
